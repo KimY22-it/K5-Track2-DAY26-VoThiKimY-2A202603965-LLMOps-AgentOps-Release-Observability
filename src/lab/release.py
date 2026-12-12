@@ -82,7 +82,10 @@ def decide_and_record(*, release_id: str, gate_result: dict, candidate, baseline
         action = "blocked" if decision == "FAIL" else "paused"
 
     if action in ("promoted", "override-promoted"):
-        registry.set_label(entry["version"], "production", reason=f"{release_id} {action}")
+        reason = f"{release_id} {action} (gate: {decision})"
+        if action == "override-promoted":
+            reason += f" [{override['ticket']}] {override['reason']}"
+        registry.set_label(entry["version"], "production", reason=reason)
 
     record = {
         "release_id": release_id, "timestamp": now(), "actor": actor, "stage": "production",
